@@ -1,0 +1,22 @@
+[package]
+name = "eonseal-cli"
+description = "The eonseal command-line tool"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "eonseal"
+path = "src/main.rs"
+
+[dependencies]
+# INTENT.md K6: the CLI uses no crypto crate other than eonseal-core's public API.
+eonseal-core = { path = "../eonseal-core" }
+clap.workspace = true
+rpassword.workspace = true
+secrecy.workspace = true
+
+[lints]
+workspace = true

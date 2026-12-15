@@ -1,0 +1,4 @@
+[toolchain]
+# MSRV (1.89, INTENT.md K4) is checked separately in CI.
+channel = "stable"
+components = ["rustfmt", "clippy"]

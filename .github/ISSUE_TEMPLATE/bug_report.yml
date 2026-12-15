@@ -1,0 +1,56 @@
+name: Bug report
+description: eonseal does not work as documented.
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not report security vulnerabilities here.** Open the repository's Security tab and choose
+        "Report a vulnerability" (see SECURITY.md).
+
+        Never paste a private key, an identity file, a passphrase or decrypted data into an issue. To show a
+        problem, create throwaway keys and test files.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The commands you ran. Use throwaway keys and test files only.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output and exit code
+      description: Run the command with `--verbose` and include the exit code. Remove anything secret.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: eonseal version or commit
+      placeholder: "0.1.0, or a commit hash"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - Linux
+        - macOS
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: rust
+    attributes:
+      label: Rust version, if you built eonseal yourself
+      placeholder: "output of rustc --version"

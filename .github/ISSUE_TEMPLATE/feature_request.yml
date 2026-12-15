@@ -1,0 +1,35 @@
+name: Feature request
+description: Suggest a new feature or a change in behaviour.
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        eonseal's design is set in INTENT.md. Some requests conflict with its binding rules, for example a
+        change to the file format, other algorithms, or passphrases from environment variables. Such requests
+        are welcome, but they are decided as design changes and can take longer.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what stops you?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How should eonseal behave? Include example commands if they help.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+  - type: checkboxes
+    id: design
+    attributes:
+      label: Design rules
+      options:
+        - label: I checked INTENT.md. This request changes neither the file format nor a MUST or MUST NOT rule, or I explain above why it should.
+          required: true

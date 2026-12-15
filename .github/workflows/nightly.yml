@@ -1,0 +1,56 @@
+# Scheduled long-running checks (PLAN.md §6.5).
+name: Nightly
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  t1-large:
+    name: T1 round trip over 4 GiB, flat memory (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build tests
+        run: cargo test --release -p eonseal-core --no-run
+      # The identity load alone (scrypt log N = 20) needs about 1 GiB, so the bound is relative: the peak RSS
+      # for the > 4 GiB file is at most 50 MB above the peak RSS for the 10 MiB file.
+      - name: Peak RSS, 10 MiB
+        run: |
+          /usr/bin/time -v cargo test --release -p eonseal-core --test t1_roundtrip -- --ignored --exact \
+            t1_roundtrip_10_mib_rss_baseline 2> rss-small.txt
+          grep "Maximum resident" rss-small.txt
+      - name: Peak RSS, over 4 GiB
+        run: |
+          /usr/bin/time -v cargo test --release -p eonseal-core --test t1_roundtrip -- --ignored --exact \
+            t1_roundtrip_over_4gib 2> rss-large.txt
+          grep "Maximum resident" rss-large.txt
+      - name: Compare
+        run: |
+          small=$(grep "Maximum resident" rss-small.txt | awk '{print $NF}')
+          large=$(grep "Maximum resident" rss-large.txt | awk '{print $NF}')
+          echo "small=${small} KiB large=${large} KiB"
+          test $((large - small)) -le 51200
+
+  fuzz-long:
+    name: Fuzz (30 min per target, Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install nightly and cargo-fuzz
+        run: |
+          rustup toolchain install nightly --profile minimal
+          cargo +nightly install --locked cargo-fuzz
+      - name: Run each target for 30 min
+        working-directory: fuzz
+        run: |
+          for target in $(cargo +nightly fuzz list); do
+            cargo +nightly fuzz run "$target" -- -max_total_time=1800
+          done

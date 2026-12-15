@@ -1,0 +1,20 @@
+name: Question
+description: Ask how to use eonseal, or about its design or documentation.
+labels: ["question", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check the README and the docs/ folder first. Never paste a private key, an identity file, a
+        passphrase or decrypted data into an issue.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: What are you trying to do? Which documents did you read?

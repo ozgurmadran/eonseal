@@ -1,0 +1,135 @@
+# CI for every push and pull request (INTENT.md §7 rule 6, PLAN.md §6.5).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: ""
+
+jobs:
+  checks:
+    name: checks (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: rustup show active-toolchain
+
+      # aws-lc-rs needs a C compiler and CMake (present on both runners) and, on Windows, NASM.
+      - name: Install NASM (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install nasm --no-progress -y
+          "C:\Program Files\NASM" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Install cargo-deny and cargo-audit
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny,cargo-audit
+
+      - name: cargo fmt
+        run: cargo fmt --all --check
+
+      - name: cargo clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      # The fuzz entry points (crates/eonseal-core/src/fuzzing.rs) are compiled only with this feature.
+      - name: cargo clippy (fuzzing feature)
+        run: cargo clippy -p eonseal-core --features fuzzing --all-targets -- -D warnings
+
+      - name: cargo test
+        run: cargo test --workspace
+
+      - name: cargo deny
+        run: cargo deny check
+
+      - name: cargo audit
+        run: cargo audit
+
+      - name: T7(c) age features (sh)
+        if: runner.os != 'Windows'
+        run: sh scripts/check-age-features.sh
+
+      - name: T7(c) age features (PowerShell)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/check-age-features.ps1
+
+  msrv:
+    name: MSRV 1.89 (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust 1.89
+        run: rustup toolchain install 1.89 --profile minimal
+      - name: cargo build
+        run: cargo +1.89 build --workspace
+
+  t2-age-inspect:
+    name: T2 format conformance (official Go age v1.4 age-inspect)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Install age-inspect v1.4.0
+        run: go install filippo.io/age/cmd/age-inspect@v1.4.0
+      - name: Build eonseal
+        run: cargo build --release -p eonseal-cli
+      - name: Encrypt to the throwaway test recipient and inspect
+        run: |
+          printf 'T2 conformance payload\n' > t2-input.txt
+          ./target/release/eonseal encrypt -r testdata/t4b/identity.pub -o t2.age t2-input.txt
+          "$(go env GOPATH)/bin/age-inspect" --json t2.age | tee t2.json
+          python3 - <<'EOF'
+          import json
+          d = json.load(open("t2.json"))
+          assert d["version"] == "age-encryption.org/v1", d
+          assert "eonseal-h3-v1" in d["stanza_types"], d
+          print("T2 passed")
+          EOF
+
+  fuzz-short:
+    name: Fuzz (short, Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install nightly and cargo-fuzz
+        run: |
+          rustup toolchain install nightly --profile minimal
+          cargo +nightly install --locked cargo-fuzz
+      - name: Run each target for 60 s
+        working-directory: fuzz
+        run: |
+          for target in $(cargo +nightly fuzz list); do
+            cargo +nightly fuzz run "$target" -- -max_total_time=60
+          done
+
+  miri:
+    name: Miri (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install nightly with Miri
+        run: |
+          rustup toolchain install nightly --profile minimal --component miri
+          cargo +nightly miri setup
+      # Tests that reach the aws-lc-rs FFI (and the few that need file permissions or slow key generation) are
+      # marked #[cfg_attr(miri, ignore = "...")]. Isolation is disabled so the KAT tests can read testdata/.
+      - name: cargo miri test
+        env:
+          MIRIFLAGS: -Zmiri-disable-isolation
+        run: cargo +nightly miri test -p eonseal-core --lib

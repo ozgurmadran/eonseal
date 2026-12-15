@@ -1,0 +1,6 @@
+# Normalize text files to LF in the repository and the working tree.
+* text=auto eol=lf
+# Test data is stored byte for byte: no line-ending conversion, ever.
+testdata/** -text
+# Vendored C reference code (crates/eonseal-difftest/c/README.md): stored byte for byte, as published.
+crates/eonseal-difftest/c/reference/** -text

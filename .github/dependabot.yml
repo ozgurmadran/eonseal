@@ -1,0 +1,23 @@
+# Dependabot version updates (docs/MAINTAINING.md §5).
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies", "area:ci"]
+
+  - package-ecosystem: "cargo"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies"]
+    open-pull-requests-limit: 5
+    ignore:
+      # INTENT.md K4 and K9: the pinned security-critical crates are upgraded by hand only, after a review of
+      # the source diff and a `cargo vet` record. aws-lc-sys is the C library under aws-lc-rs.
+      - dependency-name: "age"
+      - dependency-name: "age-core"
+      - dependency-name: "aws-lc-rs"
+      - dependency-name: "aws-lc-sys"
+      - dependency-name: "frodo-kem"

@@ -1,0 +1,5 @@
+# cargo-audit configuration. Keep in sync with the [advisories] ignore list in deny.toml.
+[advisories]
+# basic-toml is unmaintained (not vulnerable); build-time only via the pinned age 0.13.0 proc macros.
+# Approved by a human on 2026-12-15; revisit whenever age is upgraded.
+ignore = ["RUSTSEC-2026-0374"]

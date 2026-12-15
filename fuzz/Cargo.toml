@@ -1,0 +1,41 @@
+# cargo-fuzz targets (PLAN.md P5, INTENT.md §8). Not a member of the main workspace: it needs a nightly
+# toolchain and libFuzzer, and runs on Linux only (CI jobs `fuzz-short` and nightly `fuzz-long`).
+#   cargo +nightly fuzz run pubkey_armor -- -max_total_time=60
+[package]
+name = "eonseal-fuzz"
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+eonseal-core = { path = "../crates/eonseal-core", features = ["fuzzing"] }
+
+# Its own workspace, so the main workspace (and its Cargo.lock) is not affected.
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "pubkey_armor"
+path = "fuzz_targets/pubkey_armor.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "identity_plaintext"
+path = "fuzz_targets/identity_plaintext.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "stanza_body"
+path = "fuzz_targets/stanza_body.rs"
+test = false
+doc = false
+bench = false

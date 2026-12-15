@@ -1,0 +1,25 @@
+[package]
+name = "eonseal-difftest"
+description = "Test-only: differential tests of frodo-kem against the FrodoKEM C reference code (INTENT.md K9, T10)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+build = "build.rs"
+
+[dependencies]
+
+[build-dependencies]
+# PLAN.md §3.2: compiles the C reference code. Not cryptographic.
+cc = "1"
+
+[dev-dependencies]
+frodo-kem.workspace = true
+rand_core.workspace = true
+getrandom.workspace = true
+
+# Not `workspace = true`: the FFI to the C reference code needs `unsafe`, which the workspace forbids.
+# Each unsafe block is allowed locally and documented.
+[lints.rust]
+unsafe_code = "deny"
