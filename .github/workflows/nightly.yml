@@ -17,7 +17,7 @@ jobs:
     name: T1 round trip over 4 GiB, flat memory (Linux)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build tests
         run: cargo test --release -p eonseal-core --no-run
       # The identity load alone (scrypt log N = 20) needs about 1 GiB, so the bound is relative: the peak RSS
@@ -43,7 +43,7 @@ jobs:
     name: Fuzz (30 min per target, Linux)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install nightly and cargo-fuzz
         run: |
           rustup toolchain install nightly --profile minimal
