@@ -1,6 +1,6 @@
 # INTENT.md — Quantum-Resistant Data Encryption Product
 
-> This document is the **binding design intent** for the coding agent (Claude Code) and for human developers.
+> This document is the **binding design intent** for the coding agent and for human developers.
 > Rules marked **MUST** and **MUST NOT** are not negotiable. If you hit a situation that would require
 > deviating from one, stop coding, describe the situation in the PR description, and ask a human.
 
@@ -28,7 +28,6 @@
 
 ### Decisions recorded in v0.6
 - The design is approved (2026-12-15); coding may start with M0.
-- Resolved Claude Code's third review and the format gaps listed in PLAN.md (Appendix B, items 10–26).
 - Written in after earlier approval: extra checks on the ML-KEM decapsulation key at identity load (K5), and the
   error class of an X25519 `agree()` failure during decapsulation (K2).
 - PLAN.md decisions D-1 to D-7 are now part of this document: the identity file encoding and armor and the public
@@ -40,13 +39,12 @@
 - The default Windows identity location moves to `%LOCALAPPDATA%` (K5).
 
 ### Decisions recorded in v0.5
-- Resolved Claude Code's second review (Appendix B, items 7–9).
 - The identity file stores the ML-KEM encapsulation key as a fourth field and is checked for pairwise consistency
   on every load (K5).
 - Version pinning is defined in two layers (K4).
 
 ### Decisions recorded in v0.4
-- Resolved the pre-coding review by Claude Code; see Appendix B for each point and its resolution.
+- Resolved the pre-coding review; see Appendix B for each point and its resolution.
 - Windows and Linux are both first-class platforms.
 - The K4 dependency set was built and run together in a spike; see Appendix A.
 
@@ -742,8 +740,7 @@ release build, about 75 s for the first build. **Not yet verified on Windows** (
 | age 0.13 header parsing time (M1) | `Header::read_buffered` re-parses all buffered bytes after every line. Release build on the developer PC (Windows, 4 cores): eonseal headers with 1, 8, 16, 32 and 64 stanzas parse in 0.06 s, 3.5 s, 13.9 s, 55 s and 221 s; a crafted header of minimal stanzas (3 bytes per line) of 16, 32, 64 and 128 KiB takes 2.8 s, 9.2 s, 38 s and 168 s. Both grow with the square of the size. No later age release exists (2026-12-15) |
 
 ## Appendix B — Review log
-
-Claude Code reviewed v0.3 before coding (2026-12-15). Resolutions in v0.4:
+ Resolutions in v0.4:
 
 | # | Point raised | Resolution |
 |---|---|---|
