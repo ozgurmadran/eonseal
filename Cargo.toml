@@ -30,7 +30,7 @@ base64 = "0.23"
 thiserror = "2"
 unicode-normalization = "0.1"
 clap = { version = "4", features = ["derive"] }
-rpassword = "7"
+rpassword = "8"
 serde_json = "1"
 
 # Dependencies are optimized in dev and test builds: scrypt at log N = 20 and FrodoKEM-1344 are far too slow
